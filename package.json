@@ -1,0 +1,45 @@
+{
+  "name": "gpu-tui",
+  "version": "0.1.0",
+  "description": "Terminal GPU monitor with braille donut charts: memory in the ring, compute utilization in the center, and per-process GPU mapping.",
+  "keywords": [
+    "gpu",
+    "nvidia",
+    "nvidia-smi",
+    "tui",
+    "terminal",
+    "cli",
+    "monitor",
+    "cuda",
+    "system-monitor"
+  ],
+  "license": "MIT",
+  "author": "zjq",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZhouJunquanaaa/gpu-tui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ZhouJunquanaaa/gpu-tui/issues"
+  },
+  "homepage": "https://github.com/ZhouJunquanaaa/gpu-tui#readme",
+  "bin": {
+    "gpu-tui": "bin/gpu-tui.js",
+    "gpu": "bin/gpu-tui.js"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/gpu-tui.js",
+    "test": "node --test"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  }
+}
