@@ -13,7 +13,7 @@ Zero runtime dependencies. Requires only Node.js and `nvidia-smi`.
 ## Preview
 
 ```
- GPU 监控 · ubuntu · 4 卡 · 3 进程                           2026-11-28 01:38:07
+ GPU Monitor · ubuntu · 4 GPUs · 3 procs                   2026-11-28 01:38:07
 ──────────────────────────────────────────────────────────────────────────────
   GPU 0 · RTX 4090    GPU 1 · RTX 4090    GPU 2 · RTX 4090    GPU 3 · RTX 4090
      ⢀⢔⢔⢔⣶⣶⣦⣄            ⢀⢔⢔⢔⣶⣶⣦⣄            ⢀⢔⢔⢔⢔⢔⢄⢄            ⢀⢔⢔⢔⣶⣶⣦⣄
@@ -31,7 +31,7 @@ Zero runtime dependencies. Requires only Node.js and `nvidia-smi`.
   GPU 0   2864005 zjq        22100 MiB 40m34s     …conda/envs/concept/bin/python
   GPU 1   2864006 zjq        22100 MiB 40m34s     …conda/envs/concept/bin/python
   GPU 3   2811318 lizihao     8840 MiB 1h13m      …onda/envs/reid_vlm/bin/python
- 环形图=显存占用 · 环心=算力占用 · 用法：gpu-tui -i 1 每秒刷新
+ Ring=VRAM · Center=UTIL · Usage: gpu-tui -i 1 to refresh every second
 ```
 
 ## Features
@@ -99,7 +99,6 @@ the GPU index, which is why the process table can show the exact card.
 
 - If `NO_COLOR` is set, color is disabled automatically. Use `--color always` to force it.
 - When output is not a terminal, `-i` is ignored and one snapshot is printed, so piping works.
-- The title and footer are localized in Chinese; the table headers stay ASCII for alignment.
 
 ## Development
 

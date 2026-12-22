@@ -76,7 +76,7 @@ test("reports nvidia-smi failures and exits with code 1", () => {
   try {
     const res = runCli(["--color", "never"], { PATH: withPath(dir) });
     assert.equal(res.status, 1);
-    assert.match(res.stdout, /读取显卡信息失败/);
+    assert.match(res.stdout, /Failed to read GPU info/);
     assert.match(res.stdout, /could not communicate/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -88,7 +88,7 @@ test("reports a missing nvidia-smi binary", () => {
   try {
     const res = runCli(["--color", "never"], { PATH: dir });
     assert.equal(res.status, 1);
-    assert.match(res.stdout, /未找到 nvidia-smi/);
+    assert.match(res.stdout, /nvidia-smi not found/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -120,8 +120,8 @@ test("ignores the interval when stdout is not a terminal", () => {
   try {
     const res = runCli(["-i", "1"], { PATH: withPath(dir) });
     assert.equal(res.status, 0);
-    assert.match(res.stderr, /不是终端/);
-    assert.equal(res.stdout.split("GPU 监控 ·").length - 1, 1);
+    assert.match(res.stderr, /not a TTY/);
+    assert.equal(res.stdout.split("GPU Monitor ·").length - 1, 1);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -130,5 +130,5 @@ test("ignores the interval when stdout is not a terminal", () => {
 test("rejects a negative interval", () => {
   const res = runCli(["-i", "-1"]);
   assert.equal(res.status, 2);
-  assert.match(res.stderr, /刷新间隔不能为负数/);
+  assert.match(res.stderr, /Interval cannot be negative/);
 });

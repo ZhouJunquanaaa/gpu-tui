@@ -116,17 +116,17 @@ function runSmi(args) {
     });
   } catch (err) {
     if (err && err.code === "ENOENT") {
-      throw new SnapshotError("未找到 nvidia-smi，请确认 NVIDIA 驱动已安装。");
+      throw new SnapshotError("nvidia-smi not found. Please make sure the NVIDIA driver is installed.");
     }
     if (err && err.code === "ETIMEDOUT") {
-      throw new SnapshotError("nvidia-smi 执行超时。");
+      throw new SnapshotError("nvidia-smi timed out.");
     }
     const stderr = err && err.stderr ? String(err.stderr).trim() : "";
     const stdout = err && err.stdout ? String(err.stdout).trim() : "";
     const message = stderr || stdout;
     const first = message ? linesOf(message)[0] : "";
     const status = err && err.status !== undefined && err.status !== null ? err.status : "unknown";
-    throw new SnapshotError(first || "nvidia-smi 退出码 " + status);
+    throw new SnapshotError(first || "nvidia-smi exited with code " + status);
   }
 }
 
@@ -600,14 +600,14 @@ function tableLines(procs, shown, overflow, width, painter) {
   const lines = [painter.paint(header, C_LABEL)];
   lines.push(painter.paint("─".repeat(Math.max(0, width - 2)), C_GROOVE));
   if (!procs.length) {
-    lines.push(painter.paint("  当前没有进程占用 GPU。", C_LABEL));
+    lines.push(painter.paint("  No running processes found on any GPU.", C_LABEL));
     return lines;
   }
   for (const proc of procs.slice(0, shown)) {
     lines.push(procLine(proc, cols, painter));
   }
   if (overflow > 0) {
-    lines.push(painter.paint("  … 另有 " + overflow + " 个进程未显示", C_LABEL));
+    lines.push(painter.paint("  … " + overflow + " more " + (overflow === 1 ? "process" : "processes") + " hidden", C_LABEL));
   }
   return lines;
 }
@@ -634,7 +634,9 @@ function formatTime(date) {
 
 function makeTitle(snap, width, painter) {
   const host = os.hostname();
-  const left = " GPU 监控 · " + host + " · " + snap.gpus.length + " 卡 · " + snap.procs.length + " 进程";
+  const gpuLabel = snap.gpus.length === 1 ? "GPU" : "GPUs";
+  const procLabel = snap.procs.length === 1 ? "proc" : "procs";
+  const left = " GPU Monitor · " + host + " · " + snap.gpus.length + " " + gpuLabel + " · " + snap.procs.length + " " + procLabel;
   const stamp = formatTime(snap.takenAt);
   const gap = width - dwidth(left) - stamp.length;
   if (gap >= 2) {
@@ -645,18 +647,18 @@ function makeTitle(snap, width, painter) {
 
 function footerText(interval, isStatic) {
   if (isStatic || interval <= 0) {
-    return " 环形图=显存占用 · 环心=算力占用 · 用法：gpu-tui -i 1 每秒刷新";
+    return " Ring=VRAM · Center=UTIL · Usage: gpu-tui -i 1 to refresh every second";
   }
-  return " 环形图=显存占用 · 环心=算力占用 · 每 " + interval + " 秒刷新 · Ctrl-C 退出";
+  return " Ring=VRAM · Center=UTIL · Refresh every " + interval + "s · Ctrl-C to quit";
 }
 
 function renderFrame(snap, width, height, painter, interval, fit) {
   if (!snap.gpus.length) {
     return [
-      painter.paint(" GPU 监控", C_CYAN, true),
+      painter.paint(" GPU Monitor", C_CYAN, true),
       painter.paint("─".repeat(Math.max(0, width - 2)), C_GROOVE),
       "",
-      painter.paint("  没有检测到 GPU。", C_LABEL),
+      painter.paint("  No GPUs detected.", C_LABEL),
     ];
   }
   const layoutHeight = fit ? height : 1000000;
@@ -681,7 +683,7 @@ function renderFrame(snap, width, height, painter, interval, fit) {
 
 function renderError(message, width, painter, interval) {
   const lines = [
-    painter.paint(" GPU 监控 · 读取显卡信息失败", C_RED, true),
+    painter.paint(" GPU Monitor · Failed to read GPU info", C_RED, true),
     painter.paint("─".repeat(Math.max(0, width - 2)), C_GROOVE),
     "",
   ];
@@ -696,18 +698,18 @@ function renderError(message, width, painter, interval) {
 function printHelp() {
   process.stdout.write(
     [
-      "gpu-tui — 终端 GPU 监控（环形图 + 进程列表）",
+      "gpu-tui — Terminal GPU monitor (braille donut charts + process table)",
       "",
-      "用法:",
-      "  gpu-tui            输出一次快照",
-      "  gpu-tui -i 1       每 1 秒刷新，Ctrl-C 退出",
+      "Usage:",
+      "  gpu-tui            Print a single snapshot",
+      "  gpu-tui -i 1       Refresh every 1s, Ctrl-C to quit",
       "  gpu-tui --color always",
       "",
-      "选项:",
-      "  -i, --interval <秒>   刷新间隔，例如 1 或 0.5",
-      "      --color <模式>    auto | always | never（默认 auto）",
-      "  -h, --help            显示帮助",
-      "  -v, --version         显示版本",
+      "Options:",
+      "  -i, --interval <sec>   Refresh interval, e.g. 1 or 0.5",
+      "      --color <mode>     auto | always | never (default: auto)",
+      "  -h, --help             Show help",
+      "  -v, --version          Show version",
       "",
     ].join(NL),
   );
@@ -715,13 +717,13 @@ function printHelp() {
 
 function toNumber(text, label) {
   const value = Number(text);
-  if (!Number.isFinite(value)) throw new Error(label + "必须是数字");
+  if (!Number.isFinite(value)) throw new Error(label + " must be a number");
   return value;
 }
 
 function toInteger(text, label) {
   const value = Number.parseInt(text, 10);
-  if (!Number.isFinite(value)) throw new Error(label + "必须是整数");
+  if (!Number.isFinite(value)) throw new Error(label + " must be an integer");
   return value;
 }
 
@@ -738,25 +740,25 @@ function parseArgs(argv) {
       process.exit(0);
     }
     if (arg === "-i" || arg === "--interval") {
-      if (i + 1 >= argv.length) throw new Error("缺少 -i 的参数值");
-      opts.interval = toNumber(argv[++i], "刷新间隔");
+      if (i + 1 >= argv.length) throw new Error("Missing value for -i");
+      opts.interval = toNumber(argv[++i], "Interval");
     } else if (arg.startsWith("--interval=")) {
-      opts.interval = toNumber(arg.slice("--interval=".length), "刷新间隔");
+      opts.interval = toNumber(arg.slice("--interval=".length), "Interval");
     } else if (arg === "--color") {
-      if (i + 1 >= argv.length) throw new Error("缺少 --color 的参数值");
+      if (i + 1 >= argv.length) throw new Error("Missing value for --color");
       opts.color = argv[++i];
     } else if (arg.startsWith("--color=")) {
       opts.color = arg.slice("--color=".length);
     } else if (arg === "-n" || arg === "--frames") {
-      if (i + 1 >= argv.length) throw new Error("缺少 -n 的参数值");
-      opts.frames = toInteger(argv[++i], "帧数");
+      if (i + 1 >= argv.length) throw new Error("Missing value for -n");
+      opts.frames = toInteger(argv[++i], "Frames");
     } else {
-      throw new Error("未知参数：" + arg + "（用 -h 查看帮助）");
+      throw new Error("Unknown option: " + arg + " (use -h for help)");
     }
   }
-  if (opts.interval < 0) throw new Error("刷新间隔不能为负数");
+  if (opts.interval < 0) throw new Error("Interval cannot be negative");
   if (!["auto", "always", "never"].includes(opts.color)) {
-    throw new Error("--color 只能是 auto、always 或 never");
+    throw new Error("--color must be auto, always, or never");
   }
   return opts;
 }
@@ -850,7 +852,7 @@ function main() {
   const painter = makePainter(opts.color);
   if (opts.interval > 0 && process.stdout.isTTY) return runLoop(opts, painter);
   if (opts.interval > 0 && !process.stdout.isTTY) {
-    process.stderr.write("提示：当前输出不是终端，-i 刷新已忽略，只输出一次。" + NL);
+    process.stderr.write("Note: stdout is not a TTY; ignoring -i and printing a single snapshot." + NL);
   }
   return runOnce(opts, painter);
 }
