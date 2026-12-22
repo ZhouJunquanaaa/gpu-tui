@@ -1,6 +1,6 @@
 {
   "name": "gpu-tui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Terminal GPU monitor with braille donut charts: memory in the ring, compute utilization in the center, and per-process GPU mapping.",
   "keywords": [
     "gpu",
